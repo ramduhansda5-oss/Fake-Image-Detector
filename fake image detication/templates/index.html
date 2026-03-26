@@ -1,0 +1,147 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Image Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&family=Nosifer&family=Noto+Serif+Display:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <span>Fake Image</span>Detector
+        </div>
+        <div class="nav-links">
+            <div style="opacity: 0.7;">🛡️ Client-Side Secure</div>
+        </div>
+    </nav>
+    <h1>
+    <span style="
+        color: #ff0000;
+        font-weight: 900;
+        font-family: Nosifer, sans-serif;
+        letter-spacing: 3px;
+        font-size:70px;
+        margin:0;
+        padding:0;
+        text-shadow:1px 1px 1px rgb(15, 14, 14);
+        
+        ">
+        Fake
+    </span><br>
+     <span style="text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color:black"  >IMAGE DETECTOR</span>
+    </h1>
+    <div class="container">
+        <h1>Detect Image Manipulation</h1>
+        <p class="subtitle">
+            Analyze compression artifacts, metadata, and noise patterns to spot fakes.<br>
+            Processing happens securely via our AI model.
+        </p>
+    <div class="main-container">
+
+        <!-- Upload panel -->
+        <div class="left-panel">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                    📂 Drag & Drop or Click to Select Image
+                </div>
+
+                <input id="fileInput" type="file" name="image" required>
+                <button class="btn" type="submit">🔍 Detect Image</button>
+            </form>
+
+            {% if img_path %}
+            <img src="{{ url_for('static', filename=img_path) }}" class="preview">
+            {% endif %}
+        </div>
+
+        <!-- Result panel -->
+        <div class="right-panel">
+
+            {% if result %}
+            <div class="result-box {% if result == 'Fake' %}fake-effect{% else %}real-effect{% endif %}">
+                {{ result }} — {{ confidence }}%
+            </div>
+
+            {% for line in explanation %}
+            <div class="explanation-text">{{ line }}</div>
+            {% endfor %}
+
+            <canvas id="graph"></canvas>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // preview before upload
+        document.getElementById("fileInput").addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    let preview = document.querySelector(".preview");
+                    if (!preview) {
+                        preview = document.createElement("img");
+                        preview.className = "preview";
+                        document.querySelector(".left-panel").appendChild(preview);
+                    }
+                    preview.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+
+    {% if explanation %}
+    <script>
+        let ctx = document.getElementById("graph").getContext("2d");
+
+        let chartData = [
+            parseInt("{{ confidence }}"),
+            parseInt("{{ explanation[0].split('%')[0].split(':')[1] }}"),
+            parseInt("{{ explanation[1].split('%')[0].split(':')[1] }}"),
+            parseInt("{{ explanation[2].split('%')[0].split(':')[1] }}"),
+        ];
+
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Confidence", "Noise", "Metadata", "Texture"],
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: ["#00ffcc", "#ff0066", "#ffaa00", "#00aaff"],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: "white", font: { size: 16 } } },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { color: "white", font: { size: 14 } }
+                    }
+                },
+                backgroundColor: "transparent"
+            }
+        });
+    </script>
+    {% endif %}
+
+</body>
+</html>
